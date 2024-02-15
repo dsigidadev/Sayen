@@ -1,4 +1,5 @@
-﻿using Discord.WebSocket;
+﻿using Discord;
+using Discord.WebSocket;
 using HackerSpace.Bots.Sayen.DiscordUI.App.Core.Notifications.Events;
 using HackerSpace.Bots.Sayen.DiscordUI.Entities;
 using HackerSpace.Bots.Sayen.DiscordUI.Features.Interfaces;
@@ -39,7 +40,7 @@ public class UserUpdatedHandler : INotificationHandler<GuildMemberUpdateEvent>
         var channel = _client.GetChannel(_botOptions.NoticeChannelId) as ISocketMessageChannel;
         await channel
             .SendMessageAsync(
-                $"MentionUtils.MentionUser(userId) поздравляем, теперь ты `{newRole.Name}` ");
+                $"{MentionUtils.MentionUser(@event.NewState.Id)} поздравляем, теперь ты `{newRole.Name}` ");
 
     }
 }
