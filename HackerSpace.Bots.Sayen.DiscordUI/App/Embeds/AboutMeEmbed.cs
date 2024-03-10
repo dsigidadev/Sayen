@@ -19,8 +19,12 @@ namespace HackerSpace.Bots.Sayen.DiscordUI.Embeds
         public Embed Create()
         {
             var embedBuilder = new EmbedBuilder()
-                .WithColor(Color.DarkPurple);
-            foreach (var item in _commands)
+            .WithColor(Color.DarkPurple);
+            var orderedCommands = _commands
+                .OrderBy(s => s.Module.SlashGroupName ?? s.Name)
+                .ToList();
+
+            foreach (var item in orderedCommands)
             {
                 StringBuilder parameteres = new();
 
@@ -36,7 +40,10 @@ namespace HackerSpace.Bots.Sayen.DiscordUI.Embeds
                     }
                 }
 
-                embedBuilder.AddField($"/{item.Name}", $"{item.Description} \n {parameteres.ToString()}");
+                var commandName = string.IsNullOrEmpty(item.Module.SlashGroupName)
+                    ? $"/{item.Name}"
+                    : $"/{item.Module.SlashGroupName} {item.Name}";
+                embedBuilder.AddField(commandName, $"{item.Description} \n {parameteres.ToString()}");
             }
             return embedBuilder.Build();
         }
