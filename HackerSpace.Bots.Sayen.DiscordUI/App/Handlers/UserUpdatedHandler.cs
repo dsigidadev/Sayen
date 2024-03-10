@@ -38,9 +38,12 @@ public class UserUpdatedHandler : INotificationHandler<GuildMemberUpdateEvent>
             return;
 
         var channel = _client.GetChannel(_botOptions.NoticeChannelId) as ISocketMessageChannel;
-        await channel
-            .SendMessageAsync(
-                $"{MentionUtils.MentionUser(@event.NewState.Id)} поздравляем, теперь ты `{newRole.Name}` ");
-
+        if(newRole.Id == roles.Payload?.OrderBy(r => r.Level)?.FirstOrDefault()?.Id)
+        {
+            return;
+        }
+            await channel
+                .SendMessageAsync(
+                    $"{MentionUtils.MentionUser(@event.NewState.Id)} поздравляем, теперь ты `{newRole.Name}` ");
     }
 }
