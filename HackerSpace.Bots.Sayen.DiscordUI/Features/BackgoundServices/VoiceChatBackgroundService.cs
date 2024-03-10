@@ -66,6 +66,8 @@ public class VoiceChatBackgroundService : IJob
         voiceState.Keys.Except(users.Select(u => u.Id)).ToList();
         foreach (var user in users)
         {
+            if (user.IsMuted || user.IsBot || user.IsSelfMuted || user.IsSelfDeafened)
+                continue;
             var userInCache = voiceState.TryGetValue(user.Id, out var userFromChache);
             if (userInCache)
             {
