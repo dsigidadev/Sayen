@@ -67,7 +67,10 @@ public class VoiceChatBackgroundService : IJob
         foreach (var user in users)
         {
             if (user.IsMuted || user.IsBot || user.IsSelfMuted || user.IsSelfDeafened)
+            {
+                _logger.Information($"{user.DisplayName} был в муте и не получает опыт");
                 continue;
+            }
             var userInCache = voiceState.TryGetValue(user.Id, out var userFromChache);
             if (userInCache)
             {
