@@ -86,6 +86,7 @@ using var host
            return monitorHub;
        });
 
+       services.AddHttpClient();
 
        services.AddSingleton<HttpClient>(s =>
        {
