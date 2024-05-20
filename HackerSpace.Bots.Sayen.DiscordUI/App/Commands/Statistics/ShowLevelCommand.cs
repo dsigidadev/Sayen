@@ -83,6 +83,7 @@ public class ShowLevelCommand : Interaction
             var jsonData = JsonSerializer.Serialize(userData);
             var content = new StringContent(jsonData, Encoding.UTF8, "application/json");
             var response = await client.PostAsync("http://94.228.114.215:5000/api/statistics-card", content);
+            //var response = await client.PostAsync("http://localhost:8080/api/statistics-card", content);
 
             // Обработка ответа
             if (response.IsSuccessStatusCode)
