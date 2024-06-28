@@ -64,4 +64,8 @@
     </EmbeddedResource>
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="App\Commands\Templates\" />
+  </ItemGroup>
+
 </Project>

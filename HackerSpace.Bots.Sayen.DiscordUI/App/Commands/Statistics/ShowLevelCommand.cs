@@ -51,15 +51,19 @@ public class ShowLevelCommand : Interaction
             }
         }
 
-        var image = await GetImageFromApi(result.Payload);
-        if (string.IsNullOrEmpty(image))
-        {
-            Embed embed = EmbedCreator.Create(
-                new LevelEmbed(GuildUser, result.Payload));
-            await FollowupAsync(embed: embed);
-            return;
-        }
-        await FollowupAsync(text: image);
+        // var image = await GetImageFromApi(result.Payload);
+        // if (string.IsNullOrEmpty(image))
+        // {
+        //     Embed embed = EmbedCreator.Create(
+        //         new LevelEmbed(GuildUser, result.Payload));
+        //     await FollowupAsync(embed: embed);
+        //     return;
+        // }
+        // await FollowupAsync(text: image);
+        Embed embed = EmbedCreator.Create(
+            new LevelEmbed(GuildUser, result.Payload));
+        await FollowupAsync(embed: embed);
+   
     }
 
     private async Task<string> GetImageFromApi(UserStatistics userStatistics)
