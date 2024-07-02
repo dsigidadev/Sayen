@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
-using Sayen.DiscordUI.Common.Models;
-using Sayen.DiscordUI.Features;
-using Sayen.DiscordUI.Features.Events;
-using Sayen.DiscordUI.Notifications;
+using Sayen.DiscordUI.App.Abstractions;
+using Sayen.DiscordUI.App.Notifications;
+using Sayen.DiscordUI.Domain.Common.Models;
+using Sayen.DiscordUI.Domain.Events;
+using Sayen.DiscordUI.Domain.Hubs;
 
 namespace Sayen.DiscordUI.Definitions;
 

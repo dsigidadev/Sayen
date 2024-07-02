@@ -1,10 +1,5 @@
-﻿using HackerSpace.Bots.Sayen.Application.Settings;
-using Sayen.DiscordUI;
+﻿using Sayen.DiscordUI;
 using Sayen.DiscordUI.Definitions;
-using Sayen.DiscordUI.Features;
-using Sayen.DiscordUI.Features.BackgoundServices;
-using Sayen.DiscordUI.Features.Interfaces;
-using Sayen.DiscordUI.Features.Services;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +7,14 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Quartz;
+using Refit;
+using Sayen.DiscordUI.App;
+using Sayen.DiscordUI.Domain.BackgoundServices;
+using Sayen.DiscordUI.Domain.Common.Settings;
+using Sayen.DiscordUI.Domain.Hubs;
+using Sayen.DiscordUI.Domain.Interfaces.Api;
+using Sayen.DiscordUI.Domain.Interfaces.Services;
+using Sayen.DiscordUI.Domain.Services;
 using Serilog;
 
 
@@ -39,7 +42,7 @@ using var host
    .ConfigureServices((context, services) =>
    {
        services.AddOptions<ApiOptions>().BindConfiguration(nameof(ApiOptions));
-
+       
        services.AddTransient<IHttpRequestService, HttpRequestService>();
        services.AddTransient<IWallerService, WalletService>();
        services.AddTransient<IStatisticsDispatcher, StatisticsDispatcher>();
@@ -87,6 +90,14 @@ using var host
        });
 
        services.AddHttpClient();
+       services.AddRefitClient<IServerManagerApi>()
+           .ConfigureHttpClient((services, client)
+               =>
+           {
+               var apiOptions = services.GetRequiredService<IOptions<ApiOptions>>().Value;
+               client.BaseAddress = new Uri(apiOptions.BaseAddress);
+               client.DefaultRequestHeaders.Add(ApiOptions.API_KEY_VALUE, apiOptions.Key);
+           });
 
        services.AddSingleton<HttpClient>(s =>
        {
