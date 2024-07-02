@@ -1,5 +1,9 @@
-﻿using HackerSpace.Bots.Sayen.DiscordUI.Entities;
+﻿using System.Net.Http.Json;
+using HackerSpace.Bots.Sayen.Application.Settings;
+using HackerSpace.Bots.Sayen.DiscordUI.Entities;
 using HackerSpace.Bots.Sayen.DiscordUI.Features.Interfaces;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Serilog;
 
 namespace HackerSpace.Bots.Sayen.DiscordUI.Features.Services;
@@ -8,13 +12,19 @@ public class WalletService : IWallerService
 {
     private readonly IHttpRequestService _httpRequestService;
     private readonly ILogger _logger;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly ApiOptions _apiOptions;
 
     public WalletService(
+        IHttpClientFactory httpClientFactory,
         IHttpRequestService httpRequestService,
+        IOptions<ApiOptions> options,
         ILogger logger)
     {
         _httpRequestService = httpRequestService;
         _logger = logger;
+        _httpClientFactory = httpClientFactory;
+        _apiOptions = options.Value;
     }
 
     public async Task<IResult<DealResult>> CreateTransferAsync(DealParameters parameters)
@@ -41,18 +51,24 @@ public class WalletService : IWallerService
 
     public async Task<IResult<WalletDetails>> GetWalletByIdAsync(ulong id)
     {
-        var response = await _httpRequestService
-            .GetAsync<WalletDetails>($"wallet?id={id}&transactionCount=1");
-        if (response.ErrorResponse?.StatusCode == 404)
+        using HttpClient client = _httpClientFactory.CreateClient();
+        client.DefaultRequestHeaders.Add(ApiOptions.API_KEY_VALUE, _apiOptions.Key);
+        var response = await client
+            .GetAsync(
+                $"{_apiOptions.BaseAddress}/wallet?id={id}&transactionCount=1");
+        if (!response.IsSuccessStatusCode)
         {
-            return Result<WalletDetails>.Fail(ErrorCodes.WalletNotFound, $"Кошелек пользователя {id} не найден.");
-        }
-        if (response.ErrorResponse is not null || response.Payload is null)
-        {
+            var result = await response.Content.ReadFromJsonAsync<ErrorResponse>();
+            if(result.StatusCode == 404)
+                return Result<WalletDetails>.Fail(
+                    ErrorCodes.WalletNotFound,
+                    $"Кошелек пользователя {id} не найден.");
             _logger.Fatal($"Ошибка на стороне сервера " +
-                $"{response.ErrorResponse.ErrorReason} {response.ErrorResponse.StatusCode}");
+                          $"{result.ErrorReason} {result.StatusCode}");
             return Result<WalletDetails>.Fail(ErrorCodes.InternalServerError, "Ошибка на стороне сервера.");
         }
-        return Result<WalletDetails>.Success(response.Payload);
+        var data = await response.Content.ReadFromJsonAsync<WalletDetails>();
+        return Result<WalletDetails>.Success(data);
+       
     }
 }
