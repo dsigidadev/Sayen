@@ -6,6 +6,7 @@ using Sayen.DiscordUI.Domain.Common.Entities;
 using Sayen.DiscordUI.Domain.Common.Enums;
 using Sayen.DiscordUI.Domain.Common.Settings;
 using Sayen.DiscordUI.Domain.Interfaces;
+using Sayen.DiscordUI.Domain.Interfaces.Api;
 using Sayen.DiscordUI.Domain.Interfaces.Services;
 using Serilog;
 
@@ -19,6 +20,7 @@ public class RoleManager : IRoleManager
     private readonly BotOptions _botSettings;
     private readonly ILogger _logger;
     private readonly IMemoryCache _memoryCache;
+    private readonly IServerManagerApi _serverManagerApi;
 
     public RoleManager(
         IHttpRequestService httpRequestService,
@@ -26,14 +28,17 @@ public class RoleManager : IRoleManager
         DiscordSocketClient bot,
         IOptions<BotOptions> botSettings,
         ILogger logger,
-        IMemoryCache memoryCache)
+        IMemoryCache memoryCache,
+        IServerManagerApi serverManagerApi)
     {
+        
         _memoryCache = memoryCache;
         _httpRequestService = httpRequestService;
         _apiOptions = apiOptions.Value;
         _bot = bot;
         _botSettings = botSettings.Value;
         _logger = logger;
+        _serverManagerApi = serverManagerApi;
     }
 
 
@@ -67,18 +72,16 @@ public class RoleManager : IRoleManager
         
         if (!roleExsistInTheCache)
         {
-            var roles = await _httpRequestService
-                .GetAsync<IEnumerable<ServerRole>>($"api/roles?fromCache=true");
-            if (roles.ErrorResponse is not null || roles.Payload is null)
+            var roles = await _serverManagerApi.GetServerRolesAsync();
+            if (!roles.Any())
             {
                 _logger.Error("Ошибка при получении ролей с сервера");
-                return null;
+                return CollectionResult<ServerRole>.Fail(
+                    ErrorCodes.InternalServerError, "Ошибка при получении ролей с сервера");
             }
-            _memoryCache.Set(nameof(ServerRole), roles.Payload);
-            return CollectionResult<ServerRole>.Success(roles.Payload);
+            _memoryCache.Set(nameof(ServerRole), roles);
+            return CollectionResult<ServerRole>.Success(roles);
         }
         return CollectionResult<ServerRole>.Success(serverRoles);
     }
-
-    
 }

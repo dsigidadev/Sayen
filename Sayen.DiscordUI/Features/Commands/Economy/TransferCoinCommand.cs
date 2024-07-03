@@ -1,10 +1,12 @@
-﻿using Discord;
+﻿using System.Net;
+using Discord;
 using Discord.Interactions;
+using Refit;
 using Sayen.DiscordUI.App.Abstractions;
-using Sayen.DiscordUI.App.Attributes;
 using Sayen.DiscordUI.App.Utils;
 using Sayen.DiscordUI.Domain.Common.Entities;
 using Sayen.DiscordUI.Domain.Common.Enums;
+using Sayen.DiscordUI.Domain.Interfaces.Api;
 using Sayen.DiscordUI.Domain.Interfaces.Services;
 using Sayen.DiscordUI.Features.Embeds.Economy;
 using Sayen.DiscordUI.Features.Embeds.Error;
@@ -15,20 +17,22 @@ namespace Sayen.DiscordUI.Features.Commands.Economy;
 
 public class TransferCoinCommand : Interaction
 {
-    private readonly IWallerService _wallerService;
     private readonly ILogger _logger;
+    private readonly IServerManagerApi _serverManagerApi;
 
-    public TransferCoinCommand(IWallerService wallerService, ILogger logger)
+    public TransferCoinCommand(
+        IServerManagerApi serverManagerApi,
+        ILogger logger)
     {
-        _wallerService = wallerService;
         _logger = logger;
+        _serverManagerApi = serverManagerApi;
     }
 
     [SlashCommand("transfer", "Перевод HS Coin'ов другому пользователю 📨 ")]
-    public async Task Transfer(
-        [Options("Пользователь через @")] IUser reciever,
-        [Options("Количество монет")] decimal amount,
-        [Options("Доп. описание к переводу")] string description = null)
+    public async Task TransferAsync(
+        [App.Attributes.Options("Получатель")] IUser reciever,
+        [App.Attributes.Options("Количество монет")] decimal amount,
+        [App.Attributes.Options("Доп. описание к переводу")] string description = null)
     {
         if (amount <= 0)
         {
@@ -40,33 +44,35 @@ public class TransferCoinCommand : Interaction
             description = $"Перевод пользователю {reciever.Username}";
         var receiverId = reciever.Id;
         await DeferAsync(false);
-
-        DealParameters request = new(Context.User.Id, receiverId, amount, description);
-        var result = await _wallerService.CreateTransferAsync(request);
-        if (!result.IsSuccess)
+        try
         {
-            _logger.Information($"{result.ErrorMessage}");
-            if (result.ErrorCode == ErrorCodes.WalletNotFound)
+            DealParameters request = new(Context.User.Id, receiverId, amount, description);
+            var dealResult = await _serverManagerApi.TransferCoinsAsync(request);
+            var recieverGuildUser = Context.Guild.GetUser(receiverId);
+            Embed embed = EmbedCreator.Create(new TransferResultEmbed(new()
             {
-                var notFoundEmbed = EmbedCreator.Create(new NotFoundEmbed($"{DiscordMessages.WalletNotFound} {User.Id}"));
+                Amount = amount,
+                Receiver = recieverGuildUser,
+                Sender = GuildUser,
+                TransactionResult = dealResult
+            }));
+
+            await FollowupAsync(embed: embed);
+        }
+        catch (ApiException apiEx)
+        {
+            if (apiEx.StatusCode == HttpStatusCode.NotFound)
+            {
+                var notFoundEmbed = EmbedCreator.Create(
+                    new NotFoundEmbed($"{DiscordMessages.WalletNotFound} {User.Id}"));
                 await FollowupAsync(embed: notFoundEmbed);
-                return;
             }
             else
             {
-                await FollowupAsync($"{result.ErrorMessage}", ephemeral: true);
+                _logger.Fatal($"{apiEx.StatusCode} {apiEx.Message}");
+                await FollowupAsync($"{apiEx.Message}", ephemeral: true);
                 return;
             }
         }
-        var recieverGuildUser = Context.Guild.GetUser(receiverId);
-        Embed embed = EmbedCreator.Create(new TransferResultEmbed(new()
-        {
-            Amount = amount,
-            Receiver = recieverGuildUser,
-            Sender = GuildUser,
-            TransactionResult = result.Payload
-        }));
-
-        await FollowupAsync(embed: embed);
     }
 }

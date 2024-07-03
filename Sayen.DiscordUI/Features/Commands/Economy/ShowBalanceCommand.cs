@@ -14,22 +14,19 @@ namespace Sayen.DiscordUI.Features.Commands.Economy;
 
 public class ShowBalanceCommand : Interaction
 {
-    private readonly IWallerService _wallerService;
     private readonly ILogger _logger;
     private readonly IServerManagerApi _serverManagerApi;
 
     public ShowBalanceCommand(
-        IWallerService wallerService, 
         IServerManagerApi serverManagerApi, 
         ILogger logger)
     {
-        _wallerService = wallerService;
         _logger = logger;
         _serverManagerApi = serverManagerApi;
     }
 
     [SlashCommand("balance", "Вывести информацию о криптокошельке 🪙")]
-    public async Task Blance()
+    public async Task Handle()
     {
         await DeferAsync();
         try

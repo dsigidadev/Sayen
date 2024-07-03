@@ -25,7 +25,9 @@ public class HttpRequestService : IHttpRequestService
         {
             var result = await response.Content.ReadFromJsonAsync<ErrorResponse>();
             if (result.StatusCode == 321) { }//Регистрация юзера;                    
-            _logger.Error($"Ошибка {result.StatusCode} при выполнении GET запроса по адрессу {url} причина {result.ErrorReason}");
+            _logger.Error(
+                $"Ошибка {result.StatusCode} при выполнении " +
+                $"GET запроса по адрессу {url} причина {result.ErrorReason}");
             return new HttpResponse<TData>() { ErrorResponse = result, Payload = default };
         }
         var data = await response.Content.ReadFromJsonAsync<TData>();

@@ -17,8 +17,6 @@ using Sayen.DiscordUI.Domain.Interfaces.Services;
 using Sayen.DiscordUI.Domain.Services;
 using Serilog;
 
-
-
 var discordBuilder = new DiscordSharpzBuilder();
 
 using var host
@@ -44,7 +42,6 @@ using var host
        services.AddOptions<ApiOptions>().BindConfiguration(nameof(ApiOptions));
        
        services.AddTransient<IHttpRequestService, HttpRequestService>();
-       services.AddTransient<IWallerService, WalletService>();
        services.AddTransient<IStatisticsDispatcher, StatisticsDispatcher>();
        services.AddTransient<IUserService, UserService>();
 
