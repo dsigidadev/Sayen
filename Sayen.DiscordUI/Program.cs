@@ -99,9 +99,9 @@ using var host
        services.AddSingleton<HttpClient>(s =>
        {
            var httpClient = new HttpClient();
-           var apiOptions = s.GetRequiredService<IOptions<ApiOptions>>();
-           httpClient.BaseAddress = new Uri($"{apiOptions.Value.BaseAddress}");
-           httpClient.DefaultRequestHeaders.Add("x-api-key", apiOptions.Value.Key);
+           var apiOptions = s.GetRequiredService<IOptions<ApiOptions>>().Value;
+           httpClient.BaseAddress = new Uri($"{apiOptions.BaseAddress}");
+           httpClient.DefaultRequestHeaders.Add(ApiOptions.API_KEY_VALUE, apiOptions.Key);
            return httpClient;
        });
        services.AddMemoryCache();

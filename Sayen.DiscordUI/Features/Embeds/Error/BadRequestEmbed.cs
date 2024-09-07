@@ -2,11 +2,11 @@
 
 namespace Sayen.DiscordUI.Features.Embeds.Error;
 
-internal class NotFoundEmbed : CustomEmbed
+internal class BadRequestEmbed : CustomEmbed
 {
     private readonly string _description;
 
-    public NotFoundEmbed(string description)
+    public BadRequestEmbed(string description)
     {
         _description = description;
     }

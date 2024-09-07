@@ -64,7 +64,7 @@ public class TransferCoinCommand : Interaction
             if (apiEx.StatusCode == HttpStatusCode.NotFound)
             {
                 var notFoundEmbed = EmbedCreator.Create(
-                    new NotFoundEmbed($"{DiscordMessages.WalletNotFound} {User.Id}"));
+                    new BadRequestEmbed($"{DiscordMessages.WalletNotFound} {User.Id}"));
                 await FollowupAsync(embed: notFoundEmbed);
             }
             else

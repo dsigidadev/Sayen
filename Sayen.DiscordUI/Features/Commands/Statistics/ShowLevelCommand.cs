@@ -39,7 +39,7 @@ public class ShowLevelCommand : Interaction
             if (result.ErrorCode == ErrorCodes.UserNotFound)
             {
                 var notFoundEmbed = EmbedCreator.Create(
-                    new NotFoundEmbed($"{DiscordMessages.UserNotFound} {User.Id}"));
+                    new BadRequestEmbed($"{DiscordMessages.UserNotFound} {User.Id}"));
                 await FollowupAsync(embed: notFoundEmbed);
                 return;
             }
